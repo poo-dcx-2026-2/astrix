@@ -3,15 +3,17 @@ package br.ufpb.dcx.poo.biblioteca.inicial;
 
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Locale;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import br.ufpb.dcx.poo.biblioteca.contrato.ItemView;
 import br.ufpb.dcx.poo.biblioteca.contrato.RelatorioService;
-import br.ufpb.dcx.poo.biblioteca.contrato.UsuarioView;
 import br.ufpb.dcx.poo.biblioteca.contrato.StatusExemplar;
+import br.ufpb.dcx.poo.biblioteca.contrato.UsuarioView;
+import br.ufpb.dcx.poo.biblioteca.contrato.excecoes.DadosInvalidosException;
 import br.ufpb.dcx.poo.biblioteca.contrato.excecoes.PersistenciaException;
 import br.ufpb.dcx.poo.biblioteca.contrato.excecoes.RecursoNaoEncontradoException;
 
@@ -33,8 +35,33 @@ public class RelatoriosNaoImplementados implements RelatorioService {
 
     @Override
     public List<ItemView> itensMaisEmprestados(int n) {
-        throw new UnsupportedOperationException(
-                "Entrega 3: implementar itensMaisEmprestados");
+        if (n <= 0) {
+            throw new DadosInvalidosException(
+                    "A quantidade de itens deve ser maior que zero.");
+        }
+
+        Comparator<Map.Entry<Item, Long>> ordenacaoRanking =
+                Map.Entry.<Item, Long>comparingByValue(Comparator.reverseOrder())
+                        .thenComparing(
+                                entry -> entry.getKey().getTitulo(),
+                                String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(
+                                entry -> entry.getKey().getCodigo(),
+                                String.CASE_INSENSITIVE_ORDER);
+
+        return emprestimos.listarTodosEmprestimos()
+                .stream()
+                .map(this::obterItemDoEmprestimo)
+                .collect(Collectors.groupingBy(
+                        item -> item,
+                        Collectors.counting()
+                ))
+                .entrySet()
+                .stream()
+                .sorted(ordenacaoRanking)
+                .limit(n)
+                .map(entry -> acervo.paraView(entry.getKey()))
+                .toList();
     }
 
     @Override
@@ -42,20 +69,22 @@ public class RelatoriosNaoImplementados implements RelatorioService {
 
         return emprestimos.listarTodosEmprestimos()
                 .stream()
-                .map(e -> {
-                    try {
-                        return acervo.obterExemplar(e.getTombo());
-                    } catch (RecursoNaoEncontradoException ex) {
-                        throw new IllegalStateException(
-                                "Exemplar do emprestimo nao encontrado", ex);
-                    }
-                })
-                .map(exemplar -> exemplar.getItem().getCategoria())
+                .map(this::obterItemDoEmprestimo)
+                .map(Item::getCategoria)
                 .map(categoria -> categoria.toLowerCase(Locale.ROOT))
                 .collect(Collectors.groupingBy(
                         categoria -> categoria,
                         Collectors.counting()
                 ));
+    }
+
+    private Item obterItemDoEmprestimo(Emprestimo emprestimo) {
+        try {
+            return acervo.obterExemplar(emprestimo.getTombo()).getItem();
+        } catch (RecursoNaoEncontradoException ex) {
+            throw new IllegalStateException(
+                    "Exemplar do emprestimo nao encontrado", ex);
+        }
     }
 
     @Override

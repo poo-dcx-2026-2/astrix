@@ -228,7 +228,7 @@ public class AcervoEmMemoria implements AcervoService {
         exemplar.setStatus(StatusExemplar.INDISPONIVEL);
     }
 
-    private ItemView paraView(Item item) {
+    ItemView paraView(Item item) {
         return new ItemView(
                 item.getCodigo(),
                 item.getTitulo(),
