@@ -207,6 +207,7 @@ package "br.ufpb.dcx.poo.biblioteca.inicial" {
     class AcervoEmMemoria {
         - itensPorCodigo : Map<String, Item>
         - exemplaresPorTombo : Map<String, Exemplar>
+        ~ paraView(item: Item) : ItemView
     }
 
     class UsuariosEmMemoria {
@@ -224,8 +225,10 @@ package "br.ufpb.dcx.poo.biblioteca.inicial" {
             - acervo : AcervoEmMemoria
             - usuarios : UsuariosEmMemoria
             - emprestimos : EmprestimosEmMemoria
+            + itensMaisEmprestados(n: int) : List<ItemView>
             + emprestimosPorCategoria() : Map<String, Long>
             + taxaDeOcupacaoDoAcervo() : double
+            - obterItemDoEmprestimo(emprestimo: Emprestimo) : Item
         }
 
    class BibliotecaInicial {

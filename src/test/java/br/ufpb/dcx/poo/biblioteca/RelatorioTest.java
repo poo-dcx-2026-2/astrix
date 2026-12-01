@@ -4,13 +4,19 @@ package br.ufpb.dcx.poo.biblioteca;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import br.ufpb.dcx.poo.biblioteca.contrato.Biblioteca;
+import br.ufpb.dcx.poo.biblioteca.contrato.ItemView;
+import br.ufpb.dcx.poo.biblioteca.contrato.excecoes.DadosInvalidosException;
 
 class RelatorioTest {
 
@@ -173,6 +179,139 @@ class RelatorioTest {
         assertEquals(
                 Map.of("livro", 1L),
                 biblioteca.relatorios().emprestimosPorCategoria()
+        );
+    }
+
+    // ==========================================
+    // 3. ITENS MAIS EMPRESTADOS
+    // ==========================================
+
+    @Test
+    @DisplayName("Acervo sem emprestimos retorna ranking vazio")
+    void itensMaisEmprestadosAcervoSemEmprestimos() {
+        assertEquals(
+                List.of(),
+                biblioteca.relatorios().itensMaisEmprestados(5)
+        );
+
+        Biblioteca vazia = Fabrica.novaBiblioteca();
+        assertEquals(
+                List.of(),
+                vazia.relatorios().itensMaisEmprestados(3)
+        );
+    }
+
+    @Test
+    @DisplayName("Ordena itens mais emprestados em ordem decrescente pelo historico")
+    void itensMaisEmprestadosOrdenacaoRanking() throws Exception {
+        // Adiciona segundo exemplar para L2 para validar soma de multiplos exemplares do mesmo item
+        biblioteca.acervo().adicionarExemplar("L2", "T-004");
+
+        // L2: 3 emprestimos (2 devolvidos + 1 ativo entre exemplares distintos)
+        biblioteca.emprestimos().emprestar("T-002", "U1", HOJE);
+        biblioteca.emprestimos().devolver("T-002", HOJE.plusDays(1));
+        biblioteca.emprestimos().emprestar("T-002", "U2", HOJE.plusDays(2));
+        biblioteca.emprestimos().devolver("T-002", HOJE.plusDays(3));
+        biblioteca.emprestimos().emprestar("T-004", "U1", HOJE.plusDays(3));
+
+        // R1: 2 emprestimos
+        biblioteca.emprestimos().emprestar("T-003", "U1", HOJE);
+        biblioteca.emprestimos().devolver("T-003", HOJE.plusDays(1));
+        biblioteca.emprestimos().emprestar("T-003", "U2", HOJE.plusDays(2));
+
+        // L1: 1 emprestimo
+        biblioteca.emprestimos().emprestar("T-001", "U2", HOJE);
+
+        List<String> ranking = biblioteca.relatorios()
+                .itensMaisEmprestados(3)
+                .stream()
+                .map(ItemView::codigo)
+                .toList();
+
+        assertEquals(List.of("L2", "R1", "L1"), ranking);
+    }
+
+    @Test
+    @DisplayName("Em caso de empate, ordena por titulo ignorando maiusculas e minusculas")
+    void itensMaisEmprestadosDesempatePorTitulo() throws Exception {
+        Biblioteca bib = Fabrica.novaBiblioteca();
+        bib.acervo().cadastrarItem("I1", "algoritmos", "Cormen", "Livro", 2012);
+        bib.acervo().cadastrarItem("I2", "Banco de Dados", "Navathe", "Livro", 2011);
+        bib.acervo().cadastrarItem("I3", "codigo Limpo", "Martin", "Livro", 2009);
+        bib.acervo().cadastrarItem("I4", "Zebra Systems", "Autor", "Livro", 2020);
+
+        bib.acervo().adicionarExemplar("I1", "E1");
+        bib.acervo().adicionarExemplar("I2", "E2");
+        bib.acervo().adicionarExemplar("I3", "E3");
+        bib.acervo().adicionarExemplar("I4", "E4");
+
+        bib.usuarios().cadastrarUsuario("U1", "Alice");
+
+        // I4 tem 2 emprestimos (deve ficar em primeiro mesmo com titulo iniciando em Z)
+        bib.emprestimos().emprestar("E4", "U1", HOJE);
+        bib.emprestimos().devolver("E4", HOJE.plusDays(1));
+        bib.emprestimos().emprestar("E4", "U1", HOJE.plusDays(2));
+
+        // I1, I2 e I3 empatados com 1 emprestimo cada:
+        // em ordem case-insensitive -> "algoritmos" (I1), "Banco de Dados" (I2), "codigo Limpo" (I3)
+        bib.emprestimos().emprestar("E3", "U1", HOJE);
+        bib.emprestimos().emprestar("E2", "U1", HOJE);
+        bib.emprestimos().devolver("E3", HOJE.plusDays(1));
+        bib.emprestimos().devolver("E2", HOJE.plusDays(1));
+        bib.emprestimos().emprestar("E1", "U1", HOJE.plusDays(2));
+
+        List<String> ranking = bib.relatorios()
+                .itensMaisEmprestados(4)
+                .stream()
+                .map(ItemView::codigo)
+                .toList();
+
+        assertEquals(List.of("I4", "I1", "I2", "I3"), ranking);
+    }
+
+    @Test
+    @DisplayName("Contabiliza historico mesmo apos baixa do exemplar emprestado")
+    void itensMaisEmprestadosPreservaHistoricoExemplarBaixado() throws Exception {
+        biblioteca.emprestimos().emprestar("T-001", "U1", HOJE);
+        biblioteca.emprestimos().devolver("T-001", HOJE.plusDays(1));
+        biblioteca.acervo().baixarExemplar("T-001");
+
+        List<ItemView> ranking = biblioteca.relatorios().itensMaisEmprestados(5);
+        assertEquals(1, ranking.size());
+        assertEquals("L1", ranking.get(0).codigo());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "1, 1",
+            "2, 2",
+            "3, 2",
+            "10, 2"
+    })
+    @DisplayName("Respeita limite n sem ultrapassar itens com emprestimos")
+    void itensMaisEmprestadosRespeitaLimite(int n, int tamanhoEsperado) throws Exception {
+        // L2 com 2 emprestimos, L1 com 1 emprestimo, R1 com 0 emprestimos
+        biblioteca.emprestimos().emprestar("T-002", "U1", HOJE);
+        biblioteca.emprestimos().devolver("T-002", HOJE.plusDays(1));
+        biblioteca.emprestimos().emprestar("T-002", "U2", HOJE.plusDays(2));
+        biblioteca.emprestimos().emprestar("T-001", "U1", HOJE);
+
+        List<ItemView> ranking = biblioteca.relatorios().itensMaisEmprestados(n);
+
+        assertEquals(tamanhoEsperado, ranking.size());
+        assertEquals("L2", ranking.get(0).codigo());
+        if (tamanhoEsperado >= 2) {
+            assertEquals("L1", ranking.get(1).codigo());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1, -5, -100})
+    @DisplayName("Lanca DadosInvalidosException para n menor ou igual a zero")
+    void itensMaisEmprestadosComNInvalido(int n) {
+        assertThrows(
+                DadosInvalidosException.class,
+                () -> biblioteca.relatorios().itensMaisEmprestados(n)
         );
     }
 }

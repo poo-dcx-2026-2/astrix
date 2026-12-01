@@ -115,9 +115,32 @@ Posteriormente, foram acrescentados dois casos de fronteira:
 
 A execução final apresentou 99 testes aprovados, sem falhas, erros ou testes ignorados.
 
-**Commits de referência:**
+**Commits de referência (parte 1):**
 
 * `82042f8` — Criação dos testes iniciais.
 * `3844b0e` — Padronização do nome do arquivo de testes.
 * `e5e9160` — Implementação dos relatórios com Streams.
 * `ce08934` — Inclusão dos casos de fronteira.
+
+---
+
+### Decisão 12: Ranking de Itens Mais Emprestados (`itensMaisEmprestados`) com Streams e Desempate Determinístico
+
+* **Contexto:** O contrato do serviço de relatórios exige o método `itensMaisEmprestados(int n)`, que deve retornar os `n` itens com maior quantidade de empréstimos no histórico, ordenados de forma decrescente pela quantidade e, em caso de empate, pelo título ignorando maiúsculas e minúsculas. Também é necessário validar valores inválidos de `n`.
+* **Decisão:** Validar `n <= 0` logo no início do método lançando `DadosInvalidosException` (exceção não verificada prevista em `contrato.excecoes`). Contabilizar todo o histórico em `emprestimos.listarTodosEmprestimos()`, resolvendo o `Item` pelo tombo do exemplar por meio do auxiliar compartilhado `obterItemDoEmprestimo` (reutilizado também por `emprestimosPorCategoria()` para evitar duplicação). Agrupar com `Collectors.groupingBy(item -> item, Collectors.counting())`, ordenar de forma decrescente pela contagem com desempate via `String.CASE_INSENSITIVE_ORDER` sobre o título (e desempate secundário por código para total determinismo), limitar com `.limit(n)` e converter para `ItemView` reutilizando `acervo.paraView(...)` (promovido para visibilidade de pacote). Itens sem nenhum empréstimo não entram no ranking; assim, em um acervo sem empréstimos, o método retorna uma lista vazia.
+* **Alternativa rejeitada:** Contabilizar apenas empréstimos ativos, manter laços imperativos com listas auxiliares ou incluir itens com zero empréstimos no resultado quando `n` for maior que o número de obras emprestadas.
+* **Consequência:** Ranking consistente com o restante do módulo de relatórios, imutável na saída (`toList()`), determinístico em empates e sem duplicação da lógica de mapeamento para `ItemView`.
+
+---
+
+### Estratégia de Testes e Validação — `itensMaisEmprestados(int n)`
+
+O desenvolvimento de `itensMaisEmprestados(int n)` seguiu rigorosamente o ciclo TDD:
+
+1. **Fase RED (`a907457`):** Foram adicionados testes em `RelatorioTest` cobrindo acervo sem empréstimos, ordenação decrescente (inclusive somando múltiplos exemplares do mesmo item), desempate por título ignorando maiúsculas/minúsculas, preservação do histórico após baixa de exemplar, teste parametrizado com `@CsvSource` para diferentes valores de limite `n` e teste parametrizado com `@ValueSource` para valores inválidos (`n <= 0`). Todos os 12 casos novos falharam com `UnsupportedOperationException`, enquanto os 99 testes anteriores permaneceram aprovados.
+2. **Fase GREEN (`eb13d2e`):** Após a implementação com Streams e reutilização de `paraView`, toda a suíte foi executada com `mvn verify`, totalizando **111 testes aprovados**, com 0 falhas, 0 erros e 0 testes ignorados.
+
+**Commits de referência (parte 2 — `entrega-3-ranking-emprestimos`):**
+
+* `a907457` — Testes TDD e parametrizados para `itensMaisEmprestados(int n)`.
+* `eb13d2e` — Implementação de `itensMaisEmprestados(int n)` com Java Streams e extração de helper.
