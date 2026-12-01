@@ -26,6 +26,7 @@ Uma linha por uso relevante. Se não houve uso, escreva "Não houve uso de ferra
 | 25/11/2026 | ChatGPT (OpenAI) | Apoio na documentação das decisões arquiteturais e atualização do diagrama UML | `docs/decisoes.md`, `docs/modelo.puml` | Documentação e relacionamentos inseridos pelo integrante conforme as implementações realizadas |
 | 27/11/2026 | ChatGPT (OpenAI) | Orientação na configuração do Git, integração com a main e resolução de problemas de autenticação | Histórico de commits e integração de branches | Comandos executados pelo integrante e integração validada com 99 testes aprovados |
 | 30/11/2026 | ChatGPT (OpenAI) | Geração da imagem atualizada do diagrama UML com Graphviz e apoio na declaração de uso de IA | `docs/modelo.png`, `DECLARACAO-DE-USO-DE-IA.md` | Imagem inserida no projeto e alterações registradas no GitHub |
+| 30/11/2026 | Antigravity AI Assistant | Apoio pontual na estrutura de testes parametrizados, comparação com Java Streams para desempate em `itensMaisEmprestados(int n)` e revisão de texto na documentação | `RelatorioTest.java`, `RelatoriosNaoImplementados.java`, `docs/decisoes.md` | Lógica principal, casos de teste TDD, execução nas fases RED/GREEN (111 testes aprovados) e ajustes no UML/README conduzidos e validados por Jean Gustavo |
 
 ## Compromisso
 
@@ -38,5 +39,5 @@ Ao entregar, a equipe declara que:
   na defesa da Entrega 3.
 
 Assinaturas (nome e data):
-Jean Gustavo — 17/11/2026  
+Jean Gustavo — 30/11/2026  
 Igor Leandro — 30/11/2026
