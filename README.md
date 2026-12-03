@@ -188,7 +188,7 @@ O diagrama atualizado correspondente à arquitetura e ao código das Entregas 2 
 | Nome | Matrícula | GitHub | Situação |
 |---|---|---|---|
 | Jean Gustavo | 20210152676 | @jeangsv | Ativo (Entregas 1, 2 e 3) |
-| Igor Leandro | 20240009705 | @igorleandrok22 | Ativo (Entregas 2 e 3) |
+| Igor Leandro | 20240009705 | @igorleandro22 | Ativo (Entregas 2 e 3) |
 | Fábio Adriano Queirolo Taves | 20250104440 | @fabiotaves-alt | Ativo a partir da Entrega 2 |
 
 ### Registro de Contribuições por Entrega
