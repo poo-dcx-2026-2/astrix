@@ -189,7 +189,7 @@ O diagrama atualizado correspondente à arquitetura e ao código das Entregas 2 
 |---|---|---|---|
 | Jean Gustavo | 20210152676 | @jeangsv | Ativo (Entregas 1, 2 e 3) |
 | Igor Leandro | 20240009705 | @igorleandrok22 | Ativo (Entregas 2 e 3) |
-| Fábio Adriano Queirolo Taves | — | @fabiotaves-alt | Apenas commit inicial (`faa588a`); não integrou as Entregas 1, 2 e 3 |
+| Fábio Adriano Queirolo Taves | 20250104440 | @fabiotaves-alt | Ativo a partir da Entrega 2 |
 
 ### Registro de Contribuições por Entrega
 
@@ -199,7 +199,9 @@ O diagrama atualizado correspondente à arquitetura e ao código das Entregas 2 
 * **Entrega 2:**
   * *Nota sobre os commits:* Na Entrega 2, os commits da entrega acabaram concentrados na conta Git de Igor Leandro (PR `#1`), conforme apontado em [`docs/devolutiva-entrega-2.md`](docs/devolutiva-entrega-2.md). Abaixo está o detalhamento das contribuições de cada integrante ativo:
   * **Igor Leandro:** Desenvolvimento, commits e integração de `EmprestimosEmMemoria`, `Emprestimo`, `Reserva`, módulo de persistência (`GerenciadorPersistencia`, `DadosPersistencia`), adaptação das regras da Entrega 2 e criação das suítes `EmprestimoTest` e `PersistenciaTest`.
+  * **Fábio Adriano:** Inclusão na tabela da equipe e na declaração de uso de IA (PR `#2`); teste e correção da atomicidade de `carregar()` com arquivo de dados inválidos (PR `#3`, branch `fix/carregar-atomico`).
   * **Jean Gustavo:** Revisão e validação das correções da devolutiva da Entrega 1 (`listarExemplares` ordenado por tombo, `DadosInvalidosException` para consultas em branco, remoção de setters não utilizados nas entidades e justificativa da regra de ano no README), revisão das regras de negócio de empréstimo/reserva e da persistência atômica, além da análise e revisão do PR `#1` antes da integração na `main`.
 * **Entrega 3 (em andamento):**
   * **Igor Leandro:** Implementação de `emprestimosPorCategoria()` e `taxaDeOcupacaoDoAcervo()` com Java Streams, testes TDD/fronteira, documentação das decisões 8–11 e atualização do UML (PR `#4`).
   * **Jean Gustavo:** Revisão formal com aprovação no GitHub e merge do PR `#4`, implementação de `itensMaisEmprestados(int n)` com Java Streams, criação de testes TDD (incluindo testes parametrizados), registro da Decisão 12 em `docs/decisoes.md`, atualização do diagrama UML e registro de contribuições (`entrega-3-ranking-emprestimos`).
+  * **Fábio Adriano:** Atualização do PR `#3` com a `main` (CI aprovado) e do PR `#2` com a `main`, incluindo a remoção do item da alteração individual na defesa da Entrega 3 da declaração de uso de IA.
