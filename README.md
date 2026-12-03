@@ -1,7 +1,7 @@
 # Sistema de Gestão de Acervo e Biblioteca
 
 Projeto desenvolvido para a disciplina de **Programação Orientada a Objetos** — DCX/CCAE/UFPB.  
-**Entrega 2: Design e Persistência**.
+**Entrega 2: Design e Persistência | Entrega 3: Relatórios e Streams (em andamento)**.
 
 ---
 
@@ -30,10 +30,11 @@ astrix-main/
 │   ├── itens-exemplo.csv       # Arquivo de dados de exemplo para o acervo (PRESERVADO, nunca sobrescrito)
 │   └── biblioteca.dat          # Arquivo binário de persistência gerado em tempo de execução (ignorado no git)
 ├── docs/
-│   ├── decisoes.md             # Registro completo das decisões de design, GRASP e arquitetura (Entrega 2)
+│   ├── decisoes.md             # Registro completo das decisões de design, GRASP, arquitetura e Streams (Entregas 2 e 3)
 │   ├── modelo.puml             # Diagrama de classes UML do domínio e arquitetura em formato PlantUML
 │   ├── modelo.png              # Imagem gerada do diagrama UML do sistema
-│   └── devolutiva-entrega-1.md # Feedback e correções da Entrega 1
+│   ├── devolutiva-entrega-1.md # Feedback e correções da Entrega 1
+│   └── devolutiva-entrega-2.md # Feedback e ajustes da Entrega 2
 ├── src/
 │   ├── main/java/br/ufpb/dcx/poo/biblioteca/
 │   │   ├── Fabrica.java        # Ponto de entrada oficial para instanciação independente da Biblioteca
@@ -58,13 +59,14 @@ astrix-main/
 │   │       ├── AcervoEmMemoria.java      # Implementação do AcervoService
 │   │       ├── UsuariosEmMemoria.java    # Implementação do UsuarioService
 │   │       ├── EmprestimosEmMemoria.java # Implementação do EmprestimoService (empréstimos e reservas)
-│   │       ├── RelatoriosNaoImplementados.java # Stub para Entrega 3
+│   │       ├── RelatoriosNaoImplementados.java # Implementação parcial de RelatorioService (Entrega 3)
 │   │       └── BibliotecaInicial.java    # Ponto de entrada centralizador (Padrão Facade)
 │   └── test/java/br/ufpb/dcx/poo/biblioteca/
 │       ├── AcervoTest.java        # Suíte de testes do acervo (E1 + E2: categorias, baixa e correções)
 │       ├── UsuarioTest.java       # Suíte de testes de usuários (E1 + E2: desativação e reativação)
 │       ├── EmprestimoTest.java    # Suíte de testes de empréstimos, devoluções e ciclo de reservas
 │       ├── PersistenciaTest.java  # Suíte de persistência (ida e volta, @TempDir, ausente e corrompido)
+│       ├── RelatorioTest.java     # Suíte de testes dos relatórios com Streams, TDD e casos parametrizados
 │       └── FabricaTest.java       # Suíte de testes de isolamento e integridade da Fábrica
 ├── pom.xml                     # Configuração do Maven (Java 21, JUnit 5 Surefire)
 ├── DECLARACAO-DE-USO-DE-IA.md  # Registro transparente do uso de ferramentas de IA
@@ -100,6 +102,7 @@ Principais decisões abordadas:
 4. **Padrão Facade (Aula 13)**: `BibliotecaInicial` como porta única de entrada que protege o domínio de acessos externos diretos.
 5. **Reservas de Usuário Desativado**: Ao desativar um usuário, suas reservas ativas são canceladas e exemplares reservados são devolvidos ao acervo ou transferidos para o próximo da fila.
 6. **Persistência Desacoplada**: Pacote `persistencia` isolado, garantindo que o domínio não execute operações de E/S.
+7. **Relatórios com Java Streams (Entrega 3)**: Implementação declarativa e sem efeitos colaterais de `emprestimosPorCategoria()`, `taxaDeOcupacaoDoAcervo()` e `itensMaisEmprestados(int n)` em `RelatoriosNaoImplementados`.
 
 ---
 
@@ -107,7 +110,7 @@ Principais decisões abordadas:
 
 O projeto utiliza **Java 21** e **Maven**.
 
-### Executar a suíte completa de testes (89 testes):
+### Executar a suíte completa de testes (111 testes):
 ```bash
 mvn test
 ```
@@ -130,14 +133,29 @@ mvn verify
 
 ## 7. Diagrama UML
 
-O diagrama atualizado correspondente à arquitetura e ao código da Entrega 2 encontra-se modelado em [`docs/modelo.puml`](docs/modelo.puml).
+O diagrama atualizado correspondente à arquitetura e ao código das Entregas 2 e 3 encontra-se modelado em [`docs/modelo.puml`](docs/modelo.puml).
 
 ---
 
-## 8. Equipe
+## 8. Equipe e Contribuições
 
-| Nome | Matrícula | GitHub |
-|---|---|---|
-| Jean Gustavo | 20210152676 | @jeangsv |
-| Igor Leandro | 20240009705 | igorleandrok22 |
-| Fábio Adriano Queirolo Taves | 20250104440 | @fabiotaves-alt |
+| Nome | Matrícula | GitHub | Situação |
+|---|---|---|---|
+| Jean Gustavo | 20210152676 | @jeangsv | Ativo (Entregas 1, 2 e 3) |
+| Igor Leandro | 20240009705 | @igorleandrok22 | Ativo (Entregas 2 e 3) |
+| Fábio Adriano Queirolo Taves | 20250104440 | @fabiotaves-alt | Ativo a partir da Entrega 2 |
+
+### Registro de Contribuições por Entrega
+
+* **Entrega 1:**
+  * **Fábio Adriano:** Criação inicial do repositório base (`faa588a`), deixando a equipe antes das implementações.
+  * **Jean Gustavo:** Implementação das entidades (`Item`, `Exemplar`, `Usuario`), serviços de acervo e usuários (`AcervoEmMemoria`, `UsuariosEmMemoria`), correção do defeito de comparação por referência, suítes de testes iniciais e documentação/UML.
+* **Entrega 2:**
+  * *Nota sobre os commits:* Na Entrega 2, os commits da entrega acabaram concentrados na conta Git de Igor Leandro (PR `#1`), conforme apontado em [`docs/devolutiva-entrega-2.md`](docs/devolutiva-entrega-2.md). Abaixo está o detalhamento das contribuições de cada integrante ativo:
+  * **Igor Leandro:** Desenvolvimento, commits e integração de `EmprestimosEmMemoria`, `Emprestimo`, `Reserva`, módulo de persistência (`GerenciadorPersistencia`, `DadosPersistencia`), adaptação das regras da Entrega 2 e criação das suítes `EmprestimoTest` e `PersistenciaTest`.
+  * **Fábio Adriano:** Inclusão na tabela da equipe e na declaração de uso de IA (PR `#2`); teste e correção da atomicidade de `carregar()` com arquivo de dados inválidos (PR `#3`, branch `fix/carregar-atomico`).
+  * **Jean Gustavo:** Revisão e validação das correções da devolutiva da Entrega 1 (`listarExemplares` ordenado por tombo, `DadosInvalidosException` para consultas em branco, remoção de setters não utilizados nas entidades e justificativa da regra de ano no README), revisão das regras de negócio de empréstimo/reserva e da persistência atômica, além da análise e revisão do PR `#1` antes da integração na `main`.
+* **Entrega 3 (em andamento):**
+  * **Igor Leandro:** Implementação de `emprestimosPorCategoria()` e `taxaDeOcupacaoDoAcervo()` com Java Streams, testes TDD/fronteira, documentação das decisões 8–11 e atualização do UML (PR `#4`).
+  * **Jean Gustavo:** Revisão formal com aprovação no GitHub e merge do PR `#4`, implementação de `itensMaisEmprestados(int n)` com Java Streams, criação de testes TDD (incluindo testes parametrizados), registro da Decisão 12 em `docs/decisoes.md`, atualização do diagrama UML e registro de contribuições (`entrega-3-ranking-emprestimos`).
+  * **Fábio Adriano:** Atualização do PR `#3` com a `main` (CI aprovado) e do PR `#2` com a `main`, incluindo a remoção do item da alteração individual na defesa da Entrega 3 da declaração de uso de IA.

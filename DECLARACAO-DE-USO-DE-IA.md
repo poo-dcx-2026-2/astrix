@@ -25,6 +25,12 @@ Uma linha por uso relevante. Se não houve uso, escreva "Não houve uso de ferra
 | 17/11/2026 | Antigravity AI Assistant | Implementação do fluxo de empréstimos, devoluções, fila de reservas, persistência e suíte de testes da Entrega 2 | `EmprestimosEmMemoria.java`, `Emprestimo.java`, `Reserva.java`, `GerenciadorPersistencia.java`, `EmprestimoTest.java`, `PersistenciaTest.java`, `docs/decisoes.md` | Revisão integral das ordens de exceção da §3, ciclo de reserva, testes de idempotência, atomicidade e persistência |
 | 15/11/2026 | DeepSeek | Orientação na instalação e configuração do ambiente de desenvolvimento para iniciar a Entrega 2 (Fábio) | Nenhum arquivo do repositório | Não se aplica: nenhuma saída da ferramenta foi incorporada ao repositório |
 | 15/11/2026 a 17/11/2026 | Claude (Anthropic) | Orientação sobre Git e pull requests, diagnóstico do erro de permissão no push, preparação da inclusão de Fábio na tabela da equipe e nesta declaração, apoio na revisão do código da Entrega 2, e escrita do teste e da correção de `carregar()` para arquivo com dados inválidos, na branch `fix/carregar-atomico` (Fábio). Documentos do projeto foram enviados à ferramenta como contexto | `README.md`, `DECLARACAO-DE-USO-DE-IA.md`, `PersistenciaTest.java`, `BibliotecaInicial.java` | Fábio conferiu nome, matrícula e o texto destas linhas; rodou os testes, leu o teste e a correção de `carregar()` e consegue explicá-los; os comentários da revisão foram lidos e reescritos por ele antes de publicados no PR |
+| 24/11/2026 | ChatGPT (OpenAI) | Apoio na implementação dos relatórios com Streams, elaboração de testes seguindo TDD e casos de fronteira | `RelatoriosNaoImplementados.java`, `EmprestimosEmMemoria.java`, `BibliotecaInicial.java`, `RelatorioTest.java` | Código inserido e ajustado pelo integrante, com execução dos testes antes e depois da implementação e validação de 99 testes sem falhas |
+| 25/11/2026 | ChatGPT (OpenAI) | Apoio na documentação das decisões arquiteturais e atualização do diagrama UML | `docs/decisoes.md`, `docs/modelo.puml` | Documentação e relacionamentos inseridos pelo integrante conforme as implementações realizadas |
+| 27/11/2026 | ChatGPT (OpenAI) | Orientação na configuração do Git, integração com a main e resolução de problemas de autenticação | Histórico de commits e integração de branches | Comandos executados pelo integrante e integração validada com 99 testes aprovados |
+| 30/11/2026 | ChatGPT (OpenAI) | Geração da imagem atualizada do diagrama UML com Graphviz e apoio na declaração de uso de IA | `docs/modelo.png`, `DECLARACAO-DE-USO-DE-IA.md` | Imagem inserida no projeto e alterações registradas no GitHub |
+| 30/11/2026 | Antigravity AI Assistant | Apoio pontual na estrutura de testes parametrizados, comparação com Java Streams para desempate em `itensMaisEmprestados(int n)` e revisão de texto na documentação | `RelatorioTest.java`, `RelatoriosNaoImplementados.java`, `docs/decisoes.md` | Lógica principal, casos de teste TDD, execução nas fases RED/GREEN (111 testes aprovados) e ajustes no UML/README conduzidos e validados por Jean Gustavo |
+| 03/12/2026 | Claude (Anthropic) | Orientação para atualizar as branches dos PRs #2 e #3 com a `main` e resolução dos conflitos de merge no README e nesta declaração (Fábio) | `README.md`, `DECLARACAO-DE-USO-DE-IA.md` | Fábio conferiu o texto resultante antes do commit; as alterações sobre ele no README foram submetidas à revisão dos colegas no PR #2 |
 
 ## Compromisso
 
@@ -32,11 +38,9 @@ Ao entregar, a equipe declara que:
 
 - entende cada trecho do código entregue e consegue explicá-lo oralmente;
 - testou o que foi gerado, e não apenas verificou que compila;
-- adaptou o que foi gerado ao contrato e às decisões de design do projeto;
-- está ciente de que cada integrante fará uma alteração individual em sala, sem consulta,
-  na defesa da Entrega 3.
+- adaptou o que foi gerado ao contrato e às decisões de design do projeto.
 
 Assinaturas (nome e data):
-Jean Gustavo — 17/11/2026  
-Igor Leandro — 17/11/2026  
-Fábio Adriano Queirolo Taves — 17/11/2026
+Jean Gustavo — 30/11/2026  
+Igor Leandro — 30/11/2026  
+Fábio Adriano Queirolo Taves — 03/12/2026
