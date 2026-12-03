@@ -1,7 +1,7 @@
 # Sistema de Gestão de Acervo e Biblioteca
 
 Projeto desenvolvido para a disciplina de **Programação Orientada a Objetos** — DCX/CCAE/UFPB.  
-**Entrega 2: Design e Persistência | Entrega 3: Relatórios e Streams (em andamento)**.
+**Entrega 2: Design e Persistência | Entrega 3: Relatórios e Streams**.
 
 ---
 
@@ -38,6 +38,7 @@ astrix-main/
 ├── src/
 │   ├── main/java/br/ufpb/dcx/poo/biblioteca/
 │   │   ├── Fabrica.java        # Ponto de entrada oficial para instanciação independente da Biblioteca
+│   │   ├── DemoRelatorios.java # Programa de demonstração dos quatro relatórios (Entrega 3)
 │   │   ├── contrato/           # Pacote CONGELADO com interfaces, records de visualização e exceções
 │   │   │   ├── Biblioteca.java
 │   │   │   ├── AcervoService.java
@@ -59,7 +60,7 @@ astrix-main/
 │   │       ├── AcervoEmMemoria.java      # Implementação do AcervoService
 │   │       ├── UsuariosEmMemoria.java    # Implementação do UsuarioService
 │   │       ├── EmprestimosEmMemoria.java # Implementação do EmprestimoService (empréstimos e reservas)
-│   │       ├── RelatoriosNaoImplementados.java # Implementação parcial de RelatorioService (Entrega 3)
+│   │       ├── RelatoriosNaoImplementados.java # Implementação de RelatorioService: os quatro relatórios da Entrega 3
 │   │       └── BibliotecaInicial.java    # Ponto de entrada centralizador (Padrão Facade)
 │   └── test/java/br/ufpb/dcx/poo/biblioteca/
 │       ├── AcervoTest.java        # Suíte de testes do acervo (E1 + E2: categorias, baixa e correções)
@@ -102,7 +103,30 @@ Principais decisões abordadas:
 4. **Padrão Facade (Aula 13)**: `BibliotecaInicial` como porta única de entrada que protege o domínio de acessos externos diretos.
 5. **Reservas de Usuário Desativado**: Ao desativar um usuário, suas reservas ativas são canceladas e exemplares reservados são devolvidos ao acervo ou transferidos para o próximo da fila.
 6. **Persistência Desacoplada**: Pacote `persistencia` isolado, garantindo que o domínio não execute operações de E/S.
-7. **Relatórios com Java Streams (Entrega 3)**: Implementação declarativa e sem efeitos colaterais de `emprestimosPorCategoria()`, `taxaDeOcupacaoDoAcervo()` e `itensMaisEmprestados(int n)` em `RelatoriosNaoImplementados`.
+7. **Relatórios com Java Streams (Entrega 3)**: Implementação declarativa e sem efeitos colaterais de `emprestimosPorCategoria()`, `taxaDeOcupacaoDoAcervo()`, `itensMaisEmprestados(int n)` e `usuariosComAtraso(LocalDate)` em `RelatoriosNaoImplementados`. O nome da classe vem do código-base e foi mantido para não alterar a `BibliotecaInicial`, o UML e as decisões já registradas; apesar do nome, os quatro relatórios estão implementados.
+
+### Limitações conhecidas
+
+* **`importarItensEmLote` não implementado:** continua lançando `UnsupportedOperationException`. O enunciado da Entrega 3 (§1) deixa a importação em lote fora do escopo, e o método não pode ser removido porque o contrato é congelado.
+* **Sem interface gráfica:** o sistema é usado pela API (`Fabrica`), pelos testes e pelo `DemoRelatorios`. A tela Swing ficou fora do escopo.
+* **Sem concorrência:** os serviços em memória não são *thread-safe*; o sistema supõe um único usuário por vez.
+* **Persistência em formato binário:** `biblioteca.dat` usa serialização nativa do Java. O arquivo não pode ser lido nem editado à mão, e pode deixar de carregar se as classes de `DadosPersistencia` mudarem.
+* **Regra de ano dependente do relógio:** o limite superior do ano de publicação (`Year.now() + 1`, extensão autoral da seção 6) depende da data do sistema, então um ano aceito hoje pode ser rejeitado em outro momento.
+* **Exceções ignoradas em três pontos:** `devolver`, `cancelarReserva` e `cancelarReservasDoUsuario` têm `catch (RecursoNaoEncontradoException ignored)`. Os casos só ocorrem se o estado interno estiver inconsistente (usuário ou exemplar removido de um empréstimo ou reserva existente), o que as operações do contrato não permitem.
+* **Acoplamento entre os serviços em memória:** acervo, usuários e empréstimos se referenciam por *setters* (`setEmprestimos`), montados pela `BibliotecaInicial`. Os *setters* de estado (`Exemplar.setStatus`, `Usuario.setAtivo`, `Usuario.setEmprestimosAtivos`, `Reserva.setPosicaoNaFila`) são públicos porque as transições ficam nos serviços.
+* **Mapa mutável em `emprestimosPorCategoria`:** o mapa devolvido vem do `groupingBy` e pode ser alterado por quem chama, sem efeito no estado da biblioteca, ao contrário das listas imutáveis devolvidas pelas outras operações.
+
+### Cheiros de código apontados nas devolutivas
+
+| Devolutiva | Apontamento | Situação |
+|---|---|---|
+| Entrega 1 | `listarExemplares` sem ordenação por tombo | Corrigido: ordena por `ExemplarView::tombo`, com teste |
+| Entrega 1 | Código ou matrícula em branco lançando `RecursoNaoEncontradoException` | Corrigido: lança `DadosInvalidosException`, com testes |
+| Entrega 1 | *Setters* não usados nas entidades | Corrigido: removidos os que nenhuma operação usava. Ficaram só os de estado, usados pelos serviços (ver limitações) |
+| Entrega 1 | Regras extras de ano sem justificativa | Corrigido: justificativa na seção 6 |
+| Entrega 1 e 2 | Commits concentrados em um integrante, sem PR revisado | Corrigido na Entrega 3: branches curtas, PRs por integrante e revisão no GitHub (seção 8) |
+| Entrega 3 (revisão da equipe) | Regra de atraso duplicada em `listarAtrasados` | Corrigido: regra única em `Emprestimo.estaAtrasadoEm` (Decisão 13) |
+| Entrega 3 (revisão da equipe) | `carregar()` alterando a memória antes de validar o arquivo inteiro | Corrigido no PR #3 (`fix/carregar-atomico`), com teste |
 
 ---
 
@@ -110,7 +134,7 @@ Principais decisões abordadas:
 
 O projeto utiliza **Java 21** e **Maven**.
 
-### Executar a suíte completa de testes (111 testes):
+### Executar a suíte completa de testes:
 ```bash
 mvn test
 ```
@@ -118,6 +142,28 @@ mvn test
 ### Compilar, verificar e empacotar:
 ```bash
 mvn verify
+```
+
+### Rodar o `DemoRelatorios`:
+O programa monta uma biblioteca nova pela `Fabrica`, faz alguns empréstimos com datas fixas e imprime os quatro relatórios. Não lê nem grava nada em `dados/`.
+
+```bash
+mvn compile
+java -cp target/classes br.ufpb.dcx.poo.biblioteca.DemoRelatorios
+```
+
+No IntelliJ, basta abrir `DemoRelatorios.java` e clicar na seta verde ao lado do método `main`. Saída esperada:
+
+```text
+Emprestimos por categoria: {livro=3, revista=1}
+Taxa de ocupacao do acervo: 75%
+Itens mais emprestados:
+  L1 - Java Efetivo
+  L2 - Codigo Limpo
+  R1 - Revista de Computacao
+Usuarios com atraso em 2026-11-27:
+  U1 - Ana
+  U2 - Bruno
 ```
 
 ---
