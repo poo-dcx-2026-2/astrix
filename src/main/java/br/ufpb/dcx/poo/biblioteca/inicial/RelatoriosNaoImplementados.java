@@ -89,8 +89,28 @@ public class RelatoriosNaoImplementados implements RelatorioService {
 
     @Override
     public List<UsuarioView> usuariosComAtraso(LocalDate data) {
-        throw new UnsupportedOperationException(
-                "Entrega 3: implementar usuariosComAtraso");
+        if (data == null) {
+            throw new DadosInvalidosException(
+                    "Data de referência não pode ser nula.");
+        }
+
+        return emprestimos.listarTodosEmprestimos()
+                .stream()
+                .filter(emprestimo -> emprestimo.estaAtrasadoEm(data))
+                .map(Emprestimo::getMatricula)
+                .distinct()
+                .sorted()
+                .map(this::obterUsuarioView)
+                .toList();
+    }
+
+    private UsuarioView obterUsuarioView(String matricula) {
+        try {
+            return usuarios.buscarUsuario(matricula);
+        } catch (RecursoNaoEncontradoException ex) {
+            throw new IllegalStateException(
+                    "Usuario do emprestimo nao encontrado", ex);
+        }
     }
 
     @Override

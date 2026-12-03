@@ -202,7 +202,7 @@ public class EmprestimosEmMemoria implements EmprestimoService {
 
         List<Emprestimo> lista = new ArrayList<>();
         for (Emprestimo e : emprestimosPorId.values()) {
-            if (e.isAtivo() && e.getDataPrevistaDeDevolucao().isBefore(data)) {
+            if (e.estaAtrasadoEm(data)) {
                 lista.add(e);
             }
         }

@@ -144,3 +144,24 @@ O desenvolvimento de `itensMaisEmprestados(int n)` seguiu rigorosamente o ciclo 
 
 * `a907457` — Testes TDD e parametrizados para `itensMaisEmprestados(int n)`.
 * `eb13d2e` — Implementação de `itensMaisEmprestados(int n)` com Java Streams e extração de helper.
+
+---
+
+### Decisão 13: Usuários com Atraso (`usuariosComAtraso`) com Streams e Regra de Atraso Única em `Emprestimo`
+
+* **Contexto:** O contrato exige `usuariosComAtraso(LocalDate data)`: os usuários com pelo menos um empréstimo não devolvido cuja data prevista é anterior a `data` (no próprio dia previsto ainda não há atraso, como em `listarAtrasados`), cada usuário uma vez só, em ordem de matrícula, e `DadosInvalidosException` para data nula. A mesma regra de atraso já existia escrita à mão dentro de `listarAtrasados` (`isAtivo() && dataPrevistaDeDevolucao.isBefore(data)`); a Decisão 3 dizia que essa regra pertencia a `Emprestimo`, mas a entidade não tinha um método para ela.
+* **Decisão:** Criar `Emprestimo.estaAtrasadoEm(LocalDate data)` como regra única de atraso (Information Expert) e usá-la tanto em `listarAtrasados` quanto no relatório. O relatório é um pipeline de Streams, uma ideia por linha: filtrar os empréstimos atrasados, extrair a matrícula, remover repetidas com `distinct()`, ordenar com `sorted()` e converter para `UsuarioView` por `usuarios.buscarUsuario(...)`, por meio do auxiliar `obterUsuarioView` (mesmo padrão de `obterItemDoEmprestimo`). A visão vem do serviço de usuários, então reflete o estado no momento da consulta.
+* **Alternativa rejeitada:** Repetir a condição de atraso dentro do relatório, ou montar a lista com um laço e um `Set` auxiliar para evitar repetidos. A primeira criaria duas cópias da regra que poderiam divergir na fronteira do dia previsto; a segunda espalharia efeitos colaterais por variáveis de fora do pipeline.
+* **Consequência:** A fronteira do atraso fica definida num lugar só e vale igual para `listarAtrasados` e para o relatório. O relatório só lê o estado e devolve lista imutável (`toList()`).
+
+### Estratégia de Testes e Validação — `usuariosComAtraso(LocalDate data)`
+
+Desenvolvido em TDD, em dois commits na branch `entrega-3-usuarios-com-atraso`:
+
+1. **Fase RED:** testes em `RelatorioTest` para: nenhum empréstimo; fronteira da data prevista com `@ParameterizedTest(name = ...)` e `@CsvSource` (véspera, dia previsto e dia seguinte); empréstimo devolvido com atraso que deixa de contar; usuário com dois atrasos aparecendo uma vez; ordem por matrícula, diferente da ordem por nome e da ordem dos empréstimos; usuário em dia junto com usuário atrasado; visão igual à de `buscarUsuario`; data nula. Os 10 casos novos falharam com `UnsupportedOperationException` e os anteriores continuaram passando.
+2. **Fase GREEN:** implementação com Streams e extração de `estaAtrasadoEm`; suíte completa aprovada no `mvn verify` do pipeline.
+
+**Casos-limite novos (§2.2):**
+
+* **Dia previsto de devolução:** consulta exatamente na data prevista não é atraso; um dia depois, é. Cobre a fronteira `isBefore` (estrita) entre "em dia" e "atrasado".
+* **Devolução com atraso:** um empréstimo devolvido depois do prazo não conta mais. Cobre a fronteira entre empréstimo ativo e devolvido.

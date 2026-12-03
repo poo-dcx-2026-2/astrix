@@ -186,6 +186,7 @@ package "br.ufpb.dcx.poo.biblioteca.inicial" {
         - sequencia : long
         + finalizar(data: LocalDate) : void
         + isAtivo() : boolean
+        + estaAtrasadoEm(data: LocalDate) : boolean
         + toView() : EmprestimoView
         + toViewAtrasado() : EmprestimoView
     }
@@ -228,7 +229,9 @@ package "br.ufpb.dcx.poo.biblioteca.inicial" {
             + itensMaisEmprestados(n: int) : List<ItemView>
             + emprestimosPorCategoria() : Map<String, Long>
             + taxaDeOcupacaoDoAcervo() : double
+            + usuariosComAtraso(data: LocalDate) : List<UsuarioView>
             - obterItemDoEmprestimo(emprestimo: Emprestimo) : Item
+            - obterUsuarioView(matricula: String) : UsuarioView
         }
 
    class BibliotecaInicial {
