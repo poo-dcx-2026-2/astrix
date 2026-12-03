@@ -65,6 +65,15 @@ public class Emprestimo {
         return this.status == StatusEmprestimo.ATIVO;
     }
 
+    /**
+     * Regra única de atraso: o empréstimo ainda não foi devolvido e a data
+     * prevista é anterior a {@code data}. No próprio dia previsto ainda não
+     * há atraso.
+     */
+    public boolean estaAtrasadoEm(LocalDate data) {
+        return isAtivo() && dataPrevistaDeDevolucao.isBefore(data);
+    }
+
     public EmprestimoView toView() {
         return new EmprestimoView(id, tombo, matricula, dataDoEmprestimo,
                 dataPrevistaDeDevolucao, dataDaDevolucao, status);
