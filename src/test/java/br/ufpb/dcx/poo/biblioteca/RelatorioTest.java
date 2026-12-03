@@ -283,7 +283,7 @@ class RelatorioTest {
         assertEquals("L1", ranking.get(0).codigo());
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "n = {0}: devolve {1} item(ns)")
     @CsvSource({
             "1, 1",
             "2, 2",
@@ -307,7 +307,7 @@ class RelatorioTest {
         }
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "n = {0} e invalido")
     @ValueSource(ints = {0, -1, -5, -100})
     @DisplayName("Lanca DadosInvalidosException para n menor ou igual a zero")
     void itensMaisEmprestadosComNInvalido(int n) {
