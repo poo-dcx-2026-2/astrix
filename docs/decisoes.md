@@ -1,7 +1,6 @@
-# Registro de Decisões de Design e Arquitetura — Entrega 2
+# Registro de Decisões de Design e Arquitetura — Entregas 2 e 3
 
-Este documento registra as decisões estruturais de modelagem orientada a objetos, padrões GRASP, design e persistência adotadas na Entrega 2 do Sistema de Biblioteca, conforme exigido pelo enunciado.
-
+Este documento registra as decisões estruturais de modelagem orientada a objetos, padrões GRASP, design, persistência, relatórios com Java Streams e estratégias de testes adotadas nas Entregas 2 e 3 do Sistema de Biblioteca, conforme os requisitos dos respectivos enunciados.
 ---
 
 ### Decisão 1: Composição vs. Herança na Modelagem de Item e Exemplar (Aula 11)
@@ -37,7 +36,7 @@ Este documento registra as decisões estruturais de modelagem orientada a objeto
 ---
 
 ### Decisão 5: Padrão Facade — Porta Única de Entrada do Sistema (Aula 13)
-* **Contexto:** Na Entrega 3, uma interface gráfica de usuário (GUI) precisará interagir com todo o sistema bibliotecário, demandando um ponto único e seguro de comunicação com o domínio.
+* **Contexto:** O sistema bibliotecário necessita de um ponto único e seguro de comunicação com o domínio, permitindo que os testes, programas de demonstração e eventuais interfaces gráficas utilizem seus serviços sem acessar diretamente as estruturas internas.
 * **Decisão:** A classe `BibliotecaInicial` implementa a interface `Biblioteca` atuando estritamente como **Facade (Fachada)** do sistema. Ela agrega e orquestra os subsistemas `AcervoService`, `UsuarioService`, `EmprestimoService`, `RelatorioService` e a persistência em arquivo.
 * **Alternativa rejeitada:** Permitir que consumidores externos ou futuras interfaces visuais acessem diretamente coleções em memória, mapas de entidades internas ou instâncias do gerenciador de persistência.
 * **Consequência:** Ponto único de entrada desacoplado, garantindo encapsulamento absoluto do domínio: a interface gráfica ou testes falam apenas com a Facade, sem conhecer a estrutura interna dos dados.

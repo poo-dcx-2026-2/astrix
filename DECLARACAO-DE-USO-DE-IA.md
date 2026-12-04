@@ -32,7 +32,7 @@ Uma linha por uso relevante. Se não houve uso, escreva "Não houve uso de ferra
 | 30/11/2026 | Antigravity AI Assistant | Apoio pontual na estrutura de testes parametrizados, comparação com Java Streams para desempate em `itensMaisEmprestados(int n)` e revisão de texto na documentação | `RelatorioTest.java`, `RelatoriosNaoImplementados.java`, `docs/decisoes.md` | Lógica principal, casos de teste TDD, execução nas fases RED/GREEN (111 testes aprovados) e ajustes no UML/README conduzidos e validados por Jean Gustavo |
 | 03/12/2026 | Claude (Anthropic) | Orientação para atualizar as branches dos PRs #2 e #3 com a `main` e resolução dos conflitos de merge no README e nesta declaração (Fábio) | `README.md`, `DECLARACAO-DE-USO-DE-IA.md` | Fábio conferiu o texto resultante antes do commit; as alterações sobre ele no README foram submetidas à revisão dos colegas no PR #2 |
 | 03/12/2026 | Claude (Anthropic) | Escrita dos testes e da implementação de `usuariosComAtraso`, da regra `Emprestimo.estaAtrasadoEm`, da Decisão 13 e do UML; nomes nos testes parametrizados; `DemoRelatorios` e seções de limitações e cheiros do README; textos dos PRs #6 e #7 e desta linha de contribuição; execução, no IntelliJ, da mutação 1 descrita no PR #8 (remoção de `.distinct()`); a mutação 2 (remoção de `.sorted()`) foi feita por Fábio, à mão e sem IA (Fábio) | `RelatorioTest.java`, `RelatoriosNaoImplementados.java`, `Emprestimo.java`, `EmprestimosEmMemoria.java`, `DemoRelatorios.java`, `docs/decisoes.md`, `docs/modelo.puml`, `README.md`, `DECLARACAO-DE-USO-DE-IA.md` | Fábio revisou as mudanças no IntelliJ antes de cada commit, rodou `mvn verify` (121 testes aprovados) e o `DemoRelatorios`, e consegue explicar a regra de atraso e o pipeline de Streams de `usuariosComAtraso` |
-
+| 04/12/2026 | ChatGPT (OpenAI) | Apoio na revisão final da Entrega 3, atualização da documentação arquitetural, orientação para exportação do diagrama UML com PlantUML e organização dos commits (Igor Leandro) | `docs/decisoes.md`, `docs/modelo.png`, `DECLARACAO-DE-USO-DE-IA.md` | Igor realizou as alterações documentais, exportou o diagrama pelo IntelliJ, conferiu as modificações pelo Git e validou o projeto com 122 testes aprovados. Nenhuma implementação Java foi alterada. |
 ## Compromisso
 
 Ao entregar, a equipe declara que:
@@ -43,5 +43,5 @@ Ao entregar, a equipe declara que:
 
 Assinaturas (nome e data):
 Jean Gustavo — 30/11/2026  
-Igor Leandro — 30/11/2026  
+Igor Leandro — 04/12/2026  
 Fábio Adriano Queirolo Taves — 03/12/2026
